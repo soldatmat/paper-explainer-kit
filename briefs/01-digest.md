@@ -6,6 +6,23 @@ Whoever reads the paper must write the digest, because everything downstream is 
 it and a second-hand digest poisons all of it. This is the only step in the kit that cannot be
 parallelised.
 
+## First, get the paper
+
+In order of preference:
+
+1. **Try a plain fetch.** A good many papers are open access.
+2. **Paywalled?** Open it in a browser that carries your own institutional session. A detached
+   fetch agent gets the publisher's identity-provider redirect and nothing else, so it will report
+   the paper as unreadable when you can in fact read it. Extracting the page text usually yields
+   the whole main text and every figure caption.
+3. **Look for the preprint** on bioRxiv/medRxiv/arXiv — freely citable, often under an earlier
+   title, and sometimes with detail the published version cut.
+4. Keep the PDF and the figures in `source/`, unmodified. Everything downstream cites them, and
+   the journal's figures are generally not yours to republish — which is why the deliverables use
+   original diagrams.
+
+## The digest itself
+
 Write `notes/paper-digest.md`. Use this structure — it is ordered so that sections 14–17 fall out
 of the work rather than being invented later.
 
