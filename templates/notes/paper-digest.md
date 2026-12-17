@@ -42,6 +42,17 @@ Keep the authors' own hedges. Where they write "could suggest", write "could sug
 
 -
 
+## 13a. Cautions — places the paper contradicts itself
+
+Fill this by grepping your numbers back to the source (brief 01). Most papers of any length have
+at least one. For each: what it says in one place, what it says in the other, and **what the
+explainer and the film must write instead**. Briefs 03 and 04 send agents here by name.
+
+Leave the section in place and write "none found" if that is the truth — an empty heading tells
+the next reader you looked.
+
+-
+
 ## 14. Numbers worth remembering
 
 | Number | Meaning |

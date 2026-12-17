@@ -25,6 +25,22 @@ cheap to revise — it does not draw the diagram for you.
 The genuinely transferable part may be `briefs/`. Those are the prompts that make delegated agents
 produce something faithful instead of something plausible.
 
+## Does the method actually transfer?
+
+It was tested: the same paper was run twice from the same extracted source, once by the session
+that built the kit and once by a fresh agent given nothing but this README and `briefs/`. Criteria
+were fixed in advance.
+
+The two sets of deliverables came out close enough that an outside reader would not reliably tell
+which was which. Both narrations scored zero hits against a 25-term forbidden list; both carried
+every key number correctly; neither overclaimed. The fresh agent independently found that the
+paper's central framing was twenty years old and uncited — and **found a reproducibility defect in
+the paper that the context-rich run missed.**
+
+The gap that did show up was craft polish and one verification pass. Both are instructions rather
+than talent, so both have since been written into the briefs. The lesson worth passing on: *the
+briefs carry the quality, not the person holding them.*
+
 ## The method
 
 The order matters more than any individual step.

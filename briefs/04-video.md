@@ -14,6 +14,10 @@ intelligent viewer with no background in the field. Work in `[project]/video/`.
 - `[project]/notes/paper-digest.md`
 - `[project]/notes/background-context.md`
 
+**Read §13a of the digest, "Cautions"** — the places the paper contradicts itself, and what to say
+instead. And **make no claim about novelty** unless §12 supports one: describe the idea as what
+makes the method work, never as new, first or a breakthrough.
+
 **§17 of the digest is your spine — follow it.** It gives the beats and, critically, an explicit
 **"do NOT put in the video"** list. Honour that list. Every fact must come from these two files;
 invent nothing, and leave out anything marked **[unverified]**.

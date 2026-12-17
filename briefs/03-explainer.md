@@ -16,7 +16,10 @@ Read these first, in full:
 - `[project]/notes/background-context.md`
 
 Everything you write must be traceable to those files. **Do not invent facts, numbers, or claims.**
-If you want to say something the digest does not support, leave it out. Respect the **[judgement]**
+If you want to say something the digest does not support, leave it out. **Read §13a of the digest, "Cautions".** It lists the places the paper contradicts itself and says
+what to write instead. Those are traps the paper's own text will walk you into.
+
+Respect the **[judgement]**
 and **[context]** tags: judgement is the digest author's reading, not the paper's claim. Leave out
 anything marked **[unverified]**.
 
@@ -28,6 +31,10 @@ for your reference; **do not embed them**. Build your own original graphics.
 
 1. A data-visualisation guideline, if your environment has one — load it before the first line of
    chart or graphic code. It governs colour, chart form, legends, and light/dark consistency.
+   **Where it conflicts with this template, the guideline wins for anything inside a chart or a
+   stat tile, and the template wins for running prose and headings.** (The known case: the
+   template sets stat numbers in a serif face; a dataviz guideline that forbids serif numerals
+   overrides it. Headings stay serif.)
 2. Your environment's design, editorial and diagram guidance.
 
 Apply them. They are not optional background reading.

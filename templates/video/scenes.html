@@ -120,6 +120,9 @@ function panel(x, y, w, h, op = 1, fill = C.panel, stroke = C.line){
  *  values. Use it. Inventing numbers and presenting them as data is the one
  *  unforgivable error in a film like this. */
 function schematic(x, y, op = 1){
+  // Clamped: a marker placed too low is silently clipped by the caption bar,
+  // which turns an honesty label into no label at all.
+  y = Math.min(y, CAPTION_TOP - 18);
   return txt(x, y, 'schematic', {size: 21, fill: C.dim, anchor: 'middle', op: op*0.9, ls: 1.5});
 }
 /** Picks the latest title whose line has started, and fades it in.

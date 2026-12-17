@@ -44,6 +44,39 @@ of the work rather than being invented later.
 16. **Suggested progressive-disclosure order** for the explainer — the layer list.
 17. **Suggested video spine**, with an explicit **"do NOT put in the video"** list.
 
+## Check the numbers, and check the paper against itself
+
+When the digest is drafted, **grep every number in it back to the source.** One loop over your
+numbers does it. This is not a formality:
+
+- It catches your own transcription slips before three delegated agents inherit them.
+- It is how you find the places **the paper contradicts itself** — and most papers of any length
+  have one. Observed in a single 2025 methods paper, all four verified: a sequence insertion given
+  two different positions in the caption and the text; three residue-numbering schemes used
+  interchangeably in one sentence; two cited works described as using a technique neither uses;
+  and **the dataset filter stated differently in Results than in Methods**, so the paper never
+  reproducibly says which data were analysed.
+
+A writer paraphrasing faithfully reproduces every one of those as fact. The source text alone does
+not warn anyone, so **the digest is the only place this can be caught**, and it must be caught
+before the explainer and the film are briefed.
+
+Record them in **§13a, "Cautions — places the paper contradicts itself"**, and say in that section
+what downstream agents must do instead (usually: name the rank, not the residue number; give no
+position; do not repeat the claim). Briefs 03 and 04 point agents at §13a by name.
+
+## Revisit the digest when the background context lands
+
+Brief 02 runs in parallel with this one, and **its result will sometimes contradict what you have
+already written** — most often about how novel the work is. The sequence that is easy to get wrong:
+you draft §12 "why it matters" from the paper alone, the paper positions itself against a weak
+alternative, and you write that framing down as though it were the field.
+
+So: when brief 02 reports, **re-read §12 and §13 before briefing anything downstream.** In the run
+that produced this instruction, §12 had to be rewritten — it claimed the method solved a problem
+"conservation analysis has never escaped", when a whole family of methods had been doing exactly
+this since 2004. Catching it after the film was already in production cost a mid-flight correction.
+
 ## Two conventions that make delegation safe
 
 Tag anything that is not the authors' own claim:

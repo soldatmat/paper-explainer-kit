@@ -19,14 +19,20 @@ What I need is the SURROUNDING CONTEXT. Report:
 1. **Field state of the art.** The competing methods or approaches this work positions itself
    against. For each: what it is, the standard figures the field quotes for it, and its main
    limitation. Include the numbers, with sources.
-2. **The authors' own lineage.** Their prior work that this builds on — chase the self-citations,
+2. **How novel is the central idea, really?** Name the framing in your own words, then search for
+   prior work that shares *that framing* — not just the application. Papers routinely position
+   themselves against the weakest available alternative, and a whole subfield solving the same
+   problem can go uncited. Say plainly whether the idea is new, and if it is not, name the methods
+   that got there first and when. **If the paper does not cite them, say so explicitly.** This is
+   consistently the single most valuable thing this brief produces.
+3. **The authors' own lineage.** Their prior work that this builds on — chase the self-citations,
    because the real conceptual precursor is usually one of them and the paper will understate it.
    Give citations.
-3. **The methods, models or techniques used**, briefly, one short paragraph each, with citations —
+4. **The methods, models or techniques used**, briefly, one short paragraph each, with citations —
    enough that a reader who has never met them understands what kind of thing they are.
-4. **A primer on the application domain**, if the paper's applications sit in a field of their own.
+5. **A primer on the application domain**, if the paper's applications sit in a field of their own.
    Tight and factual: this exists to explain why the work matters to people in that field.
-5. **Reception.** Any News & Views, journal research briefing, institutional press release,
+6. **Reception.** Any News & Views, journal research briefing, institutional press release,
    substantive blog or commentary. Also look for a preprint and for released materials (code,
    data, reagents). **If there is none, say so plainly — do not invent any.**
 
