@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Scene renderer</title>
+<style>
+  /* One dark visual world, by choice: this page is only ever captured as frames. */
+  :root{ --bg:#0B111C; }
+  html,body{margin:0;padding:0;background:var(--bg);overflow:hidden;}
+  #stage{width:1920px;height:1080px;}
+  svg{display:block;}
+  text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;}
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<script>
+/* ============================================================================
+   TIMELINE — inlined by build_audio.py. Do not hand-edit the next line.
+   ========================================================================== */
+const TIMELINE = {"fps":24,"width":1920,"height":1080,"total":10,"measured_audio":10,"title":"","voice":{},"beats":[{"beat":1,"start":0.8,"end":9,"lines":["placeholder"],"visual_start":0,"visual_end":10}],"lines":[{"id":"placeholder","beat":1,"scene":"placeholder","text":"Run build_audio.py to replace this.","caption":["Run build_audio.py."],"duration":8.2,"start":0.8,"end":9}]}; /* inlined by build_audio.py */
+
+/* ============================================================================
+   Everything below is a PURE FUNCTION OF t.
+
+   No CSS animation, no transitions, no requestAnimationFrame, no Date, and no
+   randomness except through the seeded PRNG below. renderAt(t) must always
+   draw exactly the same frame for the same t — that is what lets the capture
+   be re-run, and a single range be re-shot, without the film drifting.
+   ========================================================================== */
+const W = TIMELINE.width, H = TIMELINE.height;
+
+/* Palette. Replace these with your own, but keep the roles: two contrasting
+   hues that carry the argument, one accent, and a grey that is context rather
+   than a data series. Check any categorical set you choose for contrast and
+   colour-vision separation before committing to a render. */
+const C = {
+  bg:'#0B111C', panel:'#121C2C', line:'#1E2C44', text:'#E9EFF8',
+  muted:'#92A4BE', dim:'#4F6179',
+  a:'#23A6C8',      /* "before" / the thing being replaced */
+  b:'#D4841C',      /* "after"  / the subject of the film  */
+  bLight:'#E9A646',
+  accent:'#9B82F5', /* the one other thing worth naming    */
+  grey:'#5E6C84',   /* context, never a series             */
+  red:'#D8604F'
+};
+
+const CAPTION_TOP = 940;            // scene area is 0..940 — about 87% of frame
+const L = {}, B = {};
+TIMELINE.lines.forEach(l => L[l.id] = l);
+TIMELINE.beats.forEach(b => B[b.beat] = b);
+
+let T = 0;                          // set once per renderAt call
+
+/* ---------- timing helpers ------------------------------------------------ */
+const f     = v => (Math.round(v * 100) / 100);
+const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
+const prog  = (a,b) => b <= a ? 1 : clamp((T - a) / (b - a), 0, 1);
+const ease  = p => p < 0.5 ? 2*p*p : 1 - Math.pow(-2*p + 2, 2)/2;
+const easeOutBack = p => 1 + 2.2*Math.pow(p-1,3) + 1.4*Math.pow(p-1,2);
+
+/** eased 0→1 that begins `delay` s after line `id` starts and lasts `dur` s.
+ *  Pin every animation to a LINE ID, never to a hard-coded second: re-record
+ *  the narration and the visuals re-time themselves. */
+const on = (id, dur = 0.6, delay = 0) => {
+  const line = L[id];
+  if (!line) return 0;
+  const s = line.start + delay;
+  return ease(prog(s, s + dur));
+};
+/** seconds elapsed since line `id` started; negative before it */
+const since = id => L[id] ? T - L[id].start : -1e9;
+
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296;};}
+
+/* ---------- drawing helpers ----------------------------------------------- */
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function txt(x, y, s, o = {}){
+  const size = o.size || 26, fill = o.fill || C.text, w = o.weight || 400;
+  const anchor = o.anchor || 'start', op = o.op === undefined ? 1 : o.op;
+  const ls = o.ls === undefined ? 0 : o.ls;
+  if (op <= 0.003) return '';
+  return `<text x="${f(x)}" y="${f(y)}" font-size="${size}" font-weight="${w}" fill="${fill}"
+    text-anchor="${anchor}" opacity="${f(op)}" letter-spacing="${ls}"
+    style="font-variant-numeric:tabular-nums">${esc(s)}</text>`;
+}
+function blob(x, y, r, fill, op = 1, flip = 1){
+  if (op <= 0.003) return '';
+  return `<g opacity="${f(op)}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(r)}" fill="${fill}"/>`
+       + `<circle cx="${f(x + flip*r*0.58)}" cy="${f(y - r*0.40)}" r="${f(r*0.60)}" fill="${fill}"/></g>`;
+}
+function dot(x, y, op = 1, scale = 1, color = C.b){
+  if (op <= 0.003) return '';
+  return `<g opacity="${f(op)}"><circle cx="${f(x)}" cy="${f(y)}" r="${f(11*scale)}" fill="${color}"/>`
+       + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(11*scale)}" fill="none" stroke="${C.bg}" stroke-width="3"/></g>`;
+}
+function cross(x, y, s, op = 1, color = C.red){
+  if (op <= 0.003) return '';
+  return `<g opacity="${f(op)}" stroke="${color}" stroke-width="5" stroke-linecap="round">`
+       + `<line x1="${f(x-s)}" y1="${f(y-s)}" x2="${f(x+s)}" y2="${f(y+s)}"/>`
+       + `<line x1="${f(x-s)}" y1="${f(y+s)}" x2="${f(x+s)}" y2="${f(y-s)}"/></g>`;
+}
+function arrow(x1, y1, x2, y2, color, op = 1, wdt = 4){
+  if (op <= 0.003) return '';
+  const a = Math.atan2(y2-y1, x2-x1), hl = 17, hw = 9;
+  const bx = x2 - hl*Math.cos(a), by = y2 - hl*Math.sin(a);
+  const p1 = [bx - hw*Math.sin(-a), by - hw*Math.cos(-a)];
+  const p2 = [bx + hw*Math.sin(-a), by + hw*Math.cos(-a)];
+  return `<g opacity="${f(op)}"><line x1="${f(x1)}" y1="${f(y1)}" x2="${f(bx)}" y2="${f(by)}"
+      stroke="${color}" stroke-width="${wdt}" stroke-linecap="round"/>`
+    + `<polygon points="${f(x2)},${f(y2)} ${f(p1[0])},${f(p1[1])} ${f(p2[0])},${f(p2[1])}" fill="${color}"/></g>`;
+}
+function panel(x, y, w, h, op = 1, fill = C.panel, stroke = C.line){
+  if (op <= 0.003) return '';
+  return `<rect x="${f(x)}" y="${f(y)}" width="${f(w)}" height="${f(h)}" rx="18"
+    fill="${fill}" stroke="${stroke}" stroke-width="2" opacity="${f(op)}"/>`;
+}
+/** Marks a drawing that shows the SHAPE of a result rather than measured
+ *  values. Use it. Inventing numbers and presenting them as data is the one
+ *  unforgivable error in a film like this. */
+function schematic(x, y, op = 1){
+  return txt(x, y, 'schematic', {size: 21, fill: C.dim, anchor: 'middle', op: op*0.9, ls: 1.5});
+}
+/** Picks the latest title whose line has started, and fades it in.
+ *  One short title per scene; the narration carries the rest. */
+function phaseTitle(items){
+  let chosen = null;
+  for (const [id, text, sub] of items) if (L[id] && T >= L[id].start - 0.12) chosen = [id, text, sub];
+  if (!chosen) return '';
+  const op = on(chosen[0], 0.4, -0.12);
+  let out = txt(96, 112, chosen[1], {size: 54, weight: 600, op});
+  if (chosen[2]) out += txt(96, 158, chosen[2], {size: 27, fill: C.muted, op: op*0.95});
+  return out;
+}
+
+/* ==========================================================================
+   SCENES — replace everything between here and the CHROME marker.
+
+   One function per beat, named beat<N>, returning an SVG fragment. Keep the
+   scene area inside y = 0..CAPTION_TOP. The demo below renders this kit's own
+   pipeline; delete it and write your own.
+   ========================================================================== */
+
+/* ---- beat 1 — the script comes first ------------------------------------- */
+function beat1(){
+  let g = '';
+  const rows = ['Write the narration', 'Split it into beats', 'One caption per line'];
+  rows.forEach((row, i) => {
+    const op = on('b1l2', 0.5, 0.25 * i);
+    g += panel(560, 380 + i*118, 800, 92, op);
+    g += dot(620, 426 + i*118, op, 0.9, i === 2 ? C.b : C.a);
+    g += txt(672, 437 + i*118, row, {size: 34, op});
+  });
+  g += phaseTitle([
+    ['b1l1', 'The script comes first'],
+    ['b1l2', 'The script comes first', 'beats, lines, captions']
+  ]);
+  return g;
+}
+
+/* ---- beat 2 — the voice sets the clock ----------------------------------- */
+function beat2(){
+  let g = '';
+  const grow = on('b2l1', 1.0, 0.1);
+  // a waveform standing in for the recorded narration
+  const rnd = mulberry32(7);
+  const bars = 72, x0 = 420, barWidth = 14;
+  for (let i = 0; i < bars; i++){
+    if (i / bars > grow) break;
+    const h = 24 + rnd() * 150;
+    g += `<rect x="${f(x0 + i*barWidth)}" y="${f(440 - h/2)}" width="9" height="${f(h)}"
+      rx="4" fill="${C.a}" opacity="0.85"/>`;
+  }
+  g += txt(420, 322, 'narration', {size: 25, fill: C.muted, op: grow});
+
+  // measured durations becoming the timeline
+  const show = on('b2l2', 0.8, 0.2);
+  if (show > 0.01){
+    g += txt(508, 596, 'measured, then the visuals follow', {size: 25, fill: C.muted, op: show});
+    let x = x0;
+    [150, 240, 190, 300, 210].forEach((wdt, i) => {
+      const op = Math.min(show, on('b2l2', 0.4, 0.3 + i*0.12));
+      g += `<rect x="${f(x)}" y="640" width="${f(wdt*show)}" height="46" rx="10"
+        fill="${i % 2 ? C.b : C.bLight}" opacity="${f(op*0.9)}"/>`;
+      x += wdt + 14;
+    });
+    g += arrow(x0 + 40, 548, x0 + 40, 626, C.muted, show, 3);
+  }
+  g += phaseTitle([['b2l1', 'The voice sets the clock']]);
+  return g;
+}
+
+/* ---- beat 3 — frames become a film --------------------------------------- */
+function beat3(){
+  let g = '';
+  const build = on('b3l1', 1.1, 0.1);
+  for (let i = 0; i < 9; i++){
+    const op = Math.min(build, on('b3l1', 0.35, 0.12 * i));
+    const x = 360 + i * 134;
+    g += `<rect x="${f(x)}" y="400" width="118" height="78" rx="8"
+      fill="${C.panel}" stroke="${C.line}" stroke-width="2" opacity="${f(op)}"/>`;
+    g += dot(x + 59, 439, op, 0.6, i > 5 ? C.b : C.a);
+  }
+  g += txt(360, 372, 'deterministic frames', {size: 25, fill: C.muted, op: build});
+
+  const out = on('b3l2', 0.7, 0.15);
+  if (out > 0.01){
+    g += arrow(960, 520, 960, 606, C.muted, out, 3);
+    g += panel(700, 626, 520, 150, out);
+    g += txt(960, 700, 'explainer.mp4', {size: 44, weight: 600, anchor: 'middle', op: out});
+    g += txt(960, 744, '1920 × 1080, captions burned in',
+             {size: 24, fill: C.muted, anchor: 'middle', op: out});
+  }
+  g += phaseTitle([['b3l1', 'Frames become a film']]);
+  return g;
+}
+
+/* ==========================================================================
+   CHROME — progress rail, caption bar, dispatcher. Usually leave this alone.
+   ========================================================================== */
+const BEAT_FN = {1: beat1, 2: beat2, 3: beat3};
+
+function beatOpacity(n, isLast){
+  const b = B[n];
+  if (!b) return 0;
+  const FADE = 0.45;
+  const fin  = b.visual_start <= 0 ? 1 : ease(prog(b.visual_start, b.visual_start + FADE));
+  const fout = isLast ? 1 : 1 - ease(prog(b.visual_end - FADE, b.visual_end));
+  return clamp(Math.min(fin, fout), 0, 1);
+}
+function chrome(){
+  let g = `<rect x="0" y="0" width="${W}" height="${H}" fill="${C.bg}"/>`;
+  g += `<rect x="0" y="0" width="${W}" height="5" fill="${C.line}"/>`;
+  g += `<rect x="0" y="0" width="${f(W * clamp(T/TIMELINE.total, 0, 1))}" height="5" fill="${C.b}"/>`;
+  TIMELINE.beats.forEach(b => {
+    g += `<rect x="${f(W * b.visual_start/TIMELINE.total)}" y="0" width="2" height="5" fill="${C.bg}"/>`;
+  });
+  return g;
+}
+function captionBar(){
+  let g = `<rect x="0" y="${CAPTION_TOP}" width="${W}" height="${H - CAPTION_TOP}" fill="#070C14"/>`;
+  g += `<line x1="0" y1="${CAPTION_TOP}" x2="${W}" y2="${CAPTION_TOP}" stroke="${C.line}" stroke-width="2"/>`;
+  const cur = TIMELINE.lines.find(l => T >= l.start - 0.18 && T <= l.end + 0.30);
+  if (cur){
+    const op = Math.min(ease(prog(cur.start - 0.18, cur.start + 0.06)),
+                        1 - ease(prog(cur.end + 0.10, cur.end + 0.30)));
+    const y0 = cur.caption.length === 1 ? 1020 : 996;
+    cur.caption.forEach((ln, i) => {
+      g += txt(W/2, y0 + i*48, ln, {size: 37, fill: C.text, anchor: 'middle', op});
+    });
+  }
+  return g;
+}
+
+function renderAt(t){
+  T = Math.max(0, t);
+  let body = chrome();
+  const numbers = TIMELINE.beats.map(b => b.beat);
+  const last = numbers[numbers.length - 1];
+  for (const n of numbers){
+    const draw = BEAT_FN[n];
+    if (!draw) continue;
+    const op = beatOpacity(n, n === last);
+    if (op <= 0.003) continue;
+    body += `<g opacity="${f(op)}">${draw()}</g>`;
+  }
+  body += captionBar();
+  document.getElementById('stage').innerHTML =
+    `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
+  return T;
+}
+window.renderAt = renderAt;
+
+// scenes.html?t=96.5 renders one instant, for eyeballing in a browser.
+const q = new URLSearchParams(location.search);
+renderAt(q.has('t') ? parseFloat(q.get('t')) : 0);
+</script>
+</body>
+</html>

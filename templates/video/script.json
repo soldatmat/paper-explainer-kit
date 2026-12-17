@@ -1,0 +1,93 @@
+{
+  "title": "How this kit renders a film",
+
+  "_comment": [
+    "This is the demo script. It renders a ~30 second film about the pipeline",
+    "itself, so the template is proven to work before you touch it.",
+    "",
+    "Replace `beats` with your own. Each beat carries ONE message, named in",
+    "`message` for your own discipline — if you cannot state a beat's message",
+    "in one sentence, the beat is doing too much.",
+    "",
+    "`text` is spoken. `caption` is burned on screen and should be SHORTER",
+    "than the spoken line, never identical to it: never narrate a sentence",
+    "that is also written out in full. `scene` is a label for your own use.",
+    "`id` must be unique and is what animations are pinned to in scenes.html.",
+    "",
+    "Aim for ~130 spoken words a minute when budgeting length."
+  ],
+
+  "video": { "fps": 24, "width": 1920, "height": 1080 },
+
+  "voice": {
+    "engine": "piper",
+    "piper_voice": "en_US-lessac-high",
+    "length_scale": 1.05,
+    "noise_w_scale": 0.85,
+    "sentence_silence": 0.32
+  },
+
+  "pacing": {
+    "lead_in": 0.8,
+    "gap_within_beat": 0.42,
+    "gap_between_beats": 1.05,
+    "tail": 2.2
+  },
+
+  "beats": [
+    {
+      "n": 1,
+      "message": "The script is the source: beats, lines and captions come first.",
+      "lines": [
+        {
+          "id": "b1l1",
+          "scene": "script_intro",
+          "text": "Everything starts from one file: the script.",
+          "caption": ["Everything starts from the script."]
+        },
+        {
+          "id": "b1l2",
+          "scene": "script_rows",
+          "text": "You write the narration, split it into beats, and give every line a short caption.",
+          "caption": ["Beats, lines, and a short", "caption for each."]
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "message": "The measured voice-over sets the clock; visuals follow it.",
+      "lines": [
+        {
+          "id": "b2l1",
+          "scene": "waveform",
+          "text": "The voice is generated first, then measured.",
+          "caption": ["The voice is generated,", "then measured."]
+        },
+        {
+          "id": "b2l2",
+          "scene": "timeline",
+          "text": "Those real durations become the timeline, so the pictures follow the voice instead of guessing at it.",
+          "caption": ["Real durations become the timeline.", "Pictures follow the voice."]
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "message": "Deterministic frames make the film reproducible and re-shootable.",
+      "lines": [
+        {
+          "id": "b3l1",
+          "scene": "frames",
+          "text": "Each frame is drawn as a pure function of time, so the same scene file always gives the same picture.",
+          "caption": ["Each frame is a pure function", "of time."]
+        },
+        {
+          "id": "b3l2",
+          "scene": "output",
+          "text": "That means you can re-shoot one second without re-shooting the film.",
+          "caption": ["Re-shoot one second,", "not the whole film."]
+        }
+      ]
+    }
+  ]
+}

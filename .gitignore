@@ -1,0 +1,9 @@
+# rendered intermediates — reproducible from scenes.html + timeline.json
+**/frames/
+**/stills/
+**/.audio-cache/
+*.mp4
+*.wav
+__pycache__/
+*.pyc
+.DS_Store

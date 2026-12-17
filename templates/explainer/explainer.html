@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAPER TITLE — explainer</title>
+<meta name="claude:search" content="Replace this: two to four plain sentences saying what the page is, what a reader does in it, and how it looks.">
+<style>
+/* ===========================================================================
+   A layered explainer. Self-contained by design: no CDN, no web fonts, no
+   network of any kind, so it works offline from a double-click.
+   Light and dark both supported; motion respects prefers-reduced-motion.
+   =========================================================================== */
+:root{
+  --bg:#FBFAF8; --surface:#FFFFFF; --line:#E3E0DA; --text:#1A1D23;
+  --muted:#5C6472; --dim:#8A93A3;
+  --a:#1F6FEB;      /* the subject of the page */
+  --b:#C2691A;      /* the thing it is compared against */
+  --accent:#6E56CF;
+  --ok:#17805B; --warn:#B4341F;
+  --measure:38rem;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0E1117; --surface:#161B24; --line:#272E3B; --text:#E8ECF3;
+    --muted:#9BA6B8; --dim:#6B7688;
+    --a:#5FA8FF; --b:#E09B4E; --accent:#A68CFF; --ok:#49C898; --warn:#FF8A72;
+  }
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto;} *{transition:none !important;} }
+body{
+  margin:0; background:var(--bg); color:var(--text);
+  font:400 17px/1.65 ui-sans-serif,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{
+  font-family:ui-serif,Georgia,"Times New Roman",serif; font-weight:600;
+  letter-spacing:-0.012em; line-height:1.18;
+}
+h1{font-size:clamp(2.1rem,5vw,3.1rem); margin:0 0 .6rem;}
+h2{font-size:clamp(1.5rem,3.4vw,2.1rem); margin:2.6rem 0 .9rem;}
+h3{font-size:1.18rem; margin:2rem 0 .6rem;}
+p,li{max-width:var(--measure);}
+a{color:var(--a);}
+
+/* ---- depth rail --------------------------------------------------------- */
+#rail{
+  position:fixed; z-index:40; top:0; left:0; right:0;
+  display:flex; gap:.7rem; align-items:center;
+  padding:.6rem 1rem; background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:saturate(1.4) blur(8px); border-bottom:1px solid var(--line);
+}
+#rail .label{font-size:.82rem; color:var(--muted); white-space:nowrap;}
+#rail .seg{display:flex; gap:.3rem; flex:1;}
+#rail button.step{
+  flex:1; height:7px; min-width:18px; padding:0; border:0; border-radius:99px;
+  background:var(--line); cursor:pointer;
+  /* narrow layout: bars only — the labels return in the wide rail below */
+  overflow:hidden; white-space:nowrap; text-indent:-999em;
+}
+#rail button.step[aria-current="true"]{background:var(--a);}
+#rail button.step.seen{background:color-mix(in srgb,var(--a) 45%,var(--line));}
+#rail button.step:disabled{cursor:default; opacity:.55;}
+.pill{
+  border:1px solid var(--line); background:var(--surface); color:var(--text);
+  border-radius:99px; padding:.3rem .8rem; font-size:.84rem; cursor:pointer;
+}
+@media (min-width:1180px){
+  #rail{
+    top:50%; left:1.1rem; right:auto; transform:translateY(-50%);
+    flex-direction:column; align-items:flex-start; gap:.45rem;
+    border:1px solid var(--line); border-radius:14px; padding:.9rem;
+    max-width:14rem;
+  }
+  #rail .seg{flex-direction:column; width:100%; gap:.35rem;}
+  #rail button.step{
+    height:auto; width:100%; text-align:left; border-radius:7px;
+    background:transparent; padding:.3rem .45rem; font-size:.84rem; color:var(--muted);
+    border-left:3px solid var(--line);
+    overflow:visible; text-indent:0; white-space:normal;
+  }
+  #rail button.step[aria-current="true"]{background:transparent; color:var(--text); border-left-color:var(--a);}
+  #rail button.step.seen{background:transparent; border-left-color:color-mix(in srgb,var(--a) 45%,var(--line));}
+}
+
+/* ---- layout ------------------------------------------------------------- */
+main{max-width:46rem; margin:0 auto; padding:5.2rem 1.25rem 6rem;}
+@media (min-width:1180px){ main{margin-left:17rem; padding-top:3rem;} }
+header.lede p.standfirst{font-size:1.2rem; color:var(--muted); max-width:var(--measure);}
+.note{
+  border:1px solid var(--line); background:var(--surface);
+  border-radius:12px; padding:.9rem 1.1rem; font-size:.94rem; color:var(--muted);
+  max-width:var(--measure);
+}
+.layer{border-top:1px solid var(--line); margin-top:3rem; padding-top:1.6rem;}
+.layer[hidden]{display:none;}
+.layer .eyebrow{
+  font-size:.78rem; letter-spacing:.09em; text-transform:uppercase; color:var(--a);
+  font-weight:600; margin-bottom:.4rem;
+}
+.layer .eyebrow span{color:var(--muted); margin-left:.5rem; letter-spacing:.05em;}
+
+/* ---- the stop card: the heart of progressive disclosure ------------------ */
+.stop{
+  margin:2.4rem 0 0; border:1px solid var(--line); border-radius:14px;
+  background:var(--surface); padding:1.2rem 1.3rem; max-width:var(--measure);
+}
+.stop h4{margin:0 0 .5rem; font-size:.8rem; letter-spacing:.08em; text-transform:uppercase; color:var(--muted);}
+.stop ul{margin:0; padding-left:1.1rem;}
+.stop li{margin:.3rem 0;}
+.deeper{
+  display:inline-flex; flex-direction:column; align-items:flex-start; gap:.15rem;
+  margin-top:1.1rem; padding:.7rem 1.1rem; border-radius:10px;
+  border:1px solid var(--a); background:transparent; color:var(--a);
+  font:inherit; font-weight:600; cursor:pointer; text-align:left;
+}
+.deeper small{font-weight:400; color:var(--muted); font-size:.84rem;}
+.deeper[hidden]{display:none;}
+
+/* ---- insets, figures, glossary ------------------------------------------ */
+details.inset{
+  border:1px solid var(--line); border-radius:12px; background:var(--surface);
+  padding:.75rem 1rem; margin:1.4rem 0; max-width:var(--measure);
+}
+details.inset summary{cursor:pointer; font-weight:600; font-size:.95rem;}
+details.inset[open] summary{margin-bottom:.6rem;}
+figure{margin:1.8rem 0; max-width:100%;}
+figure .scroller{overflow-x:auto;}          /* wide figures scroll, the page never does */
+figcaption{font-size:.88rem; color:var(--muted); margin-top:.6rem; max-width:var(--measure);}
+.badge{
+  display:inline-block; font-size:.68rem; letter-spacing:.09em; text-transform:uppercase;
+  border:1px solid var(--line); border-radius:99px; padding:.1rem .5rem;
+  color:var(--dim); vertical-align:middle; margin-left:.4rem;
+}
+.term{
+  border-bottom:1px dotted var(--dim); cursor:help; background:none; border-top:0;
+  border-left:0; border-right:0; color:inherit; font:inherit; padding:0;
+}
+#pop{
+  position:absolute; z-index:60; max-width:21rem; display:none;
+  border:1px solid var(--line); border-radius:10px; background:var(--surface);
+  padding:.7rem .85rem; font-size:.9rem; box-shadow:0 10px 30px rgb(0 0 0 / .16);
+}
+#pop strong{display:block; margin-bottom:.2rem;}
+.stat{display:flex; gap:1.4rem; flex-wrap:wrap; margin:1.4rem 0;}
+.stat div{border-left:3px solid var(--a); padding-left:.7rem;}
+.stat b{display:block; font-size:1.7rem; font-family:ui-serif,Georgia,serif; font-weight:600;}
+.stat span{font-size:.84rem; color:var(--muted);}
+footer{margin-top:4rem; border-top:1px solid var(--line); padding-top:1.4rem; font-size:.9rem; color:var(--muted);}
+</style>
+</head>
+<body>
+
+<nav id="rail" aria-label="Reading depth">
+  <span class="label">Layer <span id="railNow">1</span> of <span id="railAll">3</span></span>
+  <span class="seg" id="railSeg"></span>
+  <button class="pill" id="glossaryBtn" type="button">Glossary</button>
+</nav>
+
+<main>
+  <header class="lede">
+    <p class="eyebrow" style="font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)">
+      JOURNAL · DATE · Explainer</p>
+    <h1>A plain-language headline that states the finding</h1>
+    <p class="standfirst">
+      Two or three sentences a stranger could read on their own and come away with the point.
+      Not a summary of the paper — the claim itself, in the smallest true form.
+    </p>
+    <p style="font-size:.92rem;color:var(--muted)">
+      An introduction to <em>FULL PAPER TITLE</em> by AUTHORS.
+    </p>
+    <div class="note">
+      <strong>How to read this.</strong> The page is built in layers. Layer 1 is the whole paper in
+      its simplest true form. Each layer after it adds detail; none of them corrects something an
+      earlier layer told you. Stop whenever you like — every layer ends with what you now know.
+      Dotted words open a short definition.
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       LAYER TEMPLATE. Copy one block per layer. Order them by importance,
+       not by the order of the paper: a reader who stops after layer 1 must
+       still have the single most important thing.
+       Simplify, never falsify. A later layer may ADD nuance; it may not
+       reveal that an earlier layer was wrong.
+       ===================================================================== -->
+  <section class="layer" data-layer="1" aria-labelledby="h-1">
+    <p class="eyebrow">Layer 1 <span>The claim</span></p>
+    <h2 id="h-1">The idea in one picture</h2>
+
+    <p>Plain language. Short sentences. Define every term the first time it appears.</p>
+
+    <figure>
+      <div class="scroller">
+        <!-- Original inline SVG. Do not embed the journal's own figures. -->
+        <svg viewBox="0 0 640 200" width="640" style="width:100%;height:auto" role="img"
+             aria-label="Describe the figure for a screen reader.">
+          <rect width="640" height="200" fill="none"/>
+          <text x="320" y="104" text-anchor="middle" font-size="15" fill="currentColor"
+                opacity=".55">your diagram here</text>
+        </svg>
+      </div>
+      <figcaption>
+        What the reader should take from it.
+        <span class="badge">schematic</span>
+        Any drawing that is not plotting measured values must say so, here and on the graphic.
+      </figcaption>
+    </figure>
+
+    <details class="inset">
+      <summary>Go deeper: the detail only some readers want</summary>
+      <p>Collapsed by default. Specifics, method, caveats on this particular point.</p>
+    </details>
+
+    <div class="stop">
+      <h4>If you stop here, you know</h4>
+      <ul><li>The one thing this layer exists to deliver.</li></ul>
+      <button class="deeper" data-next="2" type="button">
+        Go one layer deeper
+        <small>Layer 2 — what it covers, in a few words</small>
+      </button>
+    </div>
+  </section>
+
+  <section class="layer" data-layer="2" aria-labelledby="h-2" hidden>
+    <p class="eyebrow">Layer 2 <span>Why it matters</span></p>
+    <h2 id="h-2">Second layer</h2>
+    <p>Add the <button class="term" data-term="example">worked example</button> of a defined term.</p>
+    <div class="stop">
+      <h4>If you stop here, you know</h4>
+      <ul>
+        <li>Everything from layer 1, plus —</li>
+        <li>what this layer added.</li>
+      </ul>
+      <button class="deeper" data-next="3" type="button">
+        Go one layer deeper
+        <small>Layer 3 — what it covers</small>
+      </button>
+    </div>
+  </section>
+
+  <!-- A limitations layer is not optional. Put it last and do not soften it. -->
+  <section class="layer" data-layer="3" aria-labelledby="h-3" hidden>
+    <p class="eyebrow">Layer 3 <span>Caveats</span></p>
+    <h2 id="h-3">What it does not do</h2>
+    <p>State the limits as plainly as the authors do. If they hedge, hedge with them.</p>
+    <div class="stop">
+      <h4>If you stop here, you know</h4>
+      <ul><li>The claim, the case for it, and its boundaries.</li></ul>
+    </div>
+  </section>
+
+  <footer>
+    <p><strong>FULL CITATION.</strong> Journal, year. <a href="https://doi.org/REPLACE">doi:REPLACE</a></p>
+    <p>This explainer was written from the paper. All diagrams are original and are not reproduced
+       from it. Where a graphic shows the shape of a result rather than measured values, it is
+       marked <span class="badge">schematic</span>.</p>
+  </footer>
+</main>
+
+<div id="pop" role="dialog" aria-live="polite"></div>
+
+<script>
+/* ---- glossary ------------------------------------------------------------ */
+const GLOSSARY = {
+  example: ["Example term", "A one or two sentence definition, in plain words."]
+};
+
+/* ---- layered reveal ------------------------------------------------------ */
+const layers = [...document.querySelectorAll('.layer')];
+const seg = document.getElementById('railSeg');
+const railNow = document.getElementById('railNow');
+document.getElementById('railAll').textContent = layers.length;
+let revealed = 1;
+
+layers.forEach((layer, index) => {
+  const n = index + 1;
+  const button = document.createElement('button');
+  button.className = 'step';
+  button.type = 'button';
+  button.textContent = (layer.querySelector('.eyebrow span')?.textContent || 'Layer ' + n);
+  button.title = 'Layer ' + n;
+  button.addEventListener('click', () => { if (n <= revealed) goTo(n); });
+  seg.appendChild(button);
+});
+
+function paintRail(current){
+  [...seg.children].forEach((button, index) => {
+    const n = index + 1;
+    button.classList.toggle('seen', n < current && n <= revealed);
+    button.setAttribute('aria-current', n === current ? 'true' : 'false');
+    button.disabled = n > revealed;
+  });
+  railNow.textContent = current;
+}
+function reveal(n){
+  for (let i = 1; i <= n; i++) layers[i - 1].hidden = false;
+  revealed = Math.max(revealed, n);
+  layers.forEach(layer => {
+    const next = layer.querySelector('.deeper');
+    if (next) next.hidden = Number(next.dataset.next) <= revealed;
+  });
+  paintRail(n);
+}
+function goTo(n){
+  reveal(n);
+  layers[n - 1].scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto' : 'smooth', block: 'start'});
+}
+document.addEventListener('click', event => {
+  const button = event.target.closest('.deeper');
+  if (button) goTo(Number(button.dataset.next));
+});
+
+/* track which layer the reader is actually in */
+const spy = new IntersectionObserver(entries => {
+  const visible = entries.filter(e => e.isIntersecting)
+    .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
+  if (visible) paintRail(Number(visible.target.dataset.layer));
+}, {rootMargin: '-45% 0px -45% 0px'});
+layers.forEach(layer => spy.observe(layer));
+
+/* ---- glossary popover ---------------------------------------------------- */
+const pop = document.getElementById('pop');
+function hidePop(){ pop.style.display = 'none'; }
+document.addEventListener('click', event => {
+  const term = event.target.closest('.term');
+  if (!term){ if (!event.target.closest('#pop')) hidePop(); return; }
+  const entry = GLOSSARY[term.dataset.term];
+  if (!entry) return;
+  pop.innerHTML = '<strong>' + entry[0] + '</strong>' + entry[1];
+  pop.style.display = 'block';
+  const box = term.getBoundingClientRect();
+  const top = box.bottom + scrollY + 8;
+  pop.style.top = top + 'px';
+  pop.style.left = Math.max(10, Math.min(box.left + scrollX, innerWidth - pop.offsetWidth - 10)) + 'px';
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') hidePop(); });
+
+document.getElementById('glossaryBtn').addEventListener('click', () => {
+  const rows = Object.values(GLOSSARY)
+    .map(([name, text]) => '<p style="margin:.4rem 0"><strong>' + name + '</strong>' + text + '</p>')
+    .join('');
+  pop.innerHTML = rows;
+  pop.style.display = 'block';
+  pop.style.top = (scrollY + 64) + 'px';
+  pop.style.left = Math.max(10, innerWidth / 2 - 168) + 'px';
+});
+
+reveal(1);
+</script>
+</body>
+</html>
